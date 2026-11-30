@@ -84,16 +84,19 @@ export default function AdminPage() {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      const [s, p] = await Promise.all([api.get('/api/analytics/summary'), api.get('/api/admin/projects')]);
-      setSummary(s.data);
-      setProjects(p.data);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }, []);
-  useEffect(() => { load(); }, [load]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const load = useCallback(() => setReloadKey((k) => k + 1), []);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.get('/api/analytics/summary'), api.get('/api/admin/projects')])
+      .then(([s, p]) => {
+        if (cancelled) return;
+        setSummary(s.data);
+        setProjects(p.data);
+      })
+      .catch((e) => { if (!cancelled) setError(errorMessage(e)); });
+    return () => { cancelled = true; };
+  }, [reloadKey]);
 
   if (error) return <Container className="py-4"><Alert variant="danger">{error}</Alert></Container>;
   if (!summary || !projects) return <Container><Loading label="Loading dashboard…" /></Container>;
