@@ -11,8 +11,14 @@ import ModelViewer from '../components/ModelViewer';
 import StarRating from '../components/StarRating';
 import Video360 from '../components/Video360';
 
+// Keyed by id so navigating between projects starts from fresh state
+// instead of resetting it inside an effect.
 export default function ProjectPage() {
   const { id } = useParams();
+  return <ProjectView key={id} id={id} />;
+}
+
+function ProjectView({ id }) {
   const [params] = useSearchParams();
   const [project, setProject] = useState(null);
   const [error, setError] = useState(null);
@@ -26,8 +32,6 @@ export default function ProjectPage() {
 
   useEffect(() => {
     let cancelled = false;
-    setProject(null);
-    setError(null);
     api.get(`/api/projects/${id}`)
       .then(({ data }) => {
         if (cancelled) return;

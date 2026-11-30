@@ -32,6 +32,9 @@ export default function Video360({ src, poster, onPlay }) {
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });
     } catch {
+      // WebGL support is only known once we try to create the renderer, which
+      // needs the mounted DOM; this runs at most once per mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError('Your browser cannot show 360° video (WebGL is unavailable).');
       return undefined;
     }
