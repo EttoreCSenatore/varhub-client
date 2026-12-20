@@ -15,7 +15,7 @@
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
     "axios": "^1.22.0",
-    "bootstrap": "^5.3.3",
+    "bootstrap": "^5.3.9",
     "jsqr": "^1.4.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
